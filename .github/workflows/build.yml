@@ -1,0 +1,48 @@
+name: Build Agent App
+
+on:
+  workflow_dispatch: {}
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install SDK platform, build-tools and NDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" "ndk;26.3.11579264"
+
+      - name: Customize bootstrap for com.termai (aarch64)
+        run: ./scripts/customize-bootstrap.sh
+
+      - name: Build release APK (signed with committed keystore)
+        run: ./gradlew assembleRelease --no-daemon --stacktrace -PbuildVersionCode=${{ github.run_number }}
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-app-apk
+          path: app/build/outputs/apk/release/app-release.apk
+
+      - name: Publish release v<versionCode>
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VC=${{ github.run_number }}
+          cp app/build/outputs/apk/release/app-release.apk Agent-App.apk
+          gh release create "v$VC" --title "Agent App v$VC" --notes "Auto build v$VC: minimal terminal app (package com.termai) with embedded Termux-compatible bootstrap (CI-rewritten + gated) and the dpkg wrapper fix baked in. First launch extracts the bootstrap and opens bash. Device behaviour not yet verified." Agent-App.apk || gh release upload "v$VC" Agent-App.apk --clobber
