@@ -1,0 +1,46 @@
+// Vendored from official termux-app v0.119.0-beta.3 (terminal-emulator library module).
+// Build file modernized for AGP 8.x; library sources are unmodified upstream code.
+plugins {
+    id 'com.android.library'
+}
+
+android {
+    namespace 'com.termux.terminal'
+    compileSdk 34
+    ndkVersion '26.3.11579264'
+
+    defaultConfig {
+        minSdk 24
+
+        externalNativeBuild {
+            ndkBuild {
+                cFlags '-std=c11', '-Wall', '-Wextra', '-Werror', '-Os', '-fno-stack-protector', '-Wl,--gc-sections'
+            }
+        }
+
+        ndk {
+            abiFilters 'arm64-v8a'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    externalNativeBuild {
+        ndkBuild {
+            path 'src/main/jni/Android.mk'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    implementation 'androidx.annotation:annotation:1.3.0'
+}

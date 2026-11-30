@@ -1,0 +1,30 @@
+// Vendored from official termux-app v0.119.0-beta.3 (terminal-view library module).
+// Build file modernized for AGP 8.x; library sources are unmodified upstream code.
+plugins {
+    id 'com.android.library'
+}
+
+android {
+    namespace 'com.termux.view'
+    compileSdk 34
+
+    defaultConfig {
+        minSdk 24
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    implementation 'androidx.annotation:annotation:1.3.0'
+    api project(':terminal-emulator')
+}
