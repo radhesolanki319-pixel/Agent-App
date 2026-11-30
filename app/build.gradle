@@ -55,6 +55,13 @@ android {
         sourceCompatibility JavaVersion.VERSION_1_8
         targetCompatibility JavaVersion.VERSION_1_8
     }
+
+    lint {
+        // Not a Play Store app (distributed via GitHub Releases), and targetSdk 28
+        // is deliberate — see the note at the top of this file. Without this,
+        // lintVitalRelease fails the release build on ExpiredTargetSdkVersion.
+        disable 'ExpiredTargetSdkVersion'
+    }
 }
 
 dependencies {
