@@ -38,6 +38,7 @@ public final class MainActivity extends Activity implements TerminalSessionClien
     private TerminalView mTerminalView;
     private TextView mStatusView;
     private TerminalSession mSession;
+    private int mFontSizePx;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -49,8 +50,9 @@ public final class MainActivity extends Activity implements TerminalSessionClien
 
         mTerminalView = new TerminalView(this, null);
         mTerminalView.setTerminalViewClient(this);
-        mTerminalView.setTextSize((int) TypedValue.applyDimension(
-                TypedValue.COMPLEX_UNIT_SP, 14, getResources().getDisplayMetrics()));
+        mFontSizePx = (int) TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_SP, 14, getResources().getDisplayMetrics());
+        mTerminalView.setTextSize(mFontSizePx);
         root.addView(mTerminalView, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
 
@@ -203,6 +205,20 @@ public final class MainActivity extends Activity implements TerminalSessionClien
     // ------------------------------------------------------------------
     // TerminalViewClient
     // ------------------------------------------------------------------
+
+    @Override
+    public float onScale(float scale) {
+        // Pinch-to-zoom (upstream termux-app pattern): once the cumulative
+        // gesture factor passes a threshold, step the font size and reset
+        // the factor so zooming continues smoothly.
+        if (scale < 0.9f || scale > 1.1f) {
+            int newSize = mFontSizePx + (scale > 1.0f ? 2 : -2);
+            mFontSizePx = Math.max(16, Math.min(newSize, 96));
+            mTerminalView.setTextSize(mFontSizePx);
+            return 1.0f;
+        }
+        return scale;
+    }
 
     @Override
     public void onSingleTapUp(MotionEvent e) {
